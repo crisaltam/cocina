@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Casa</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+/* Compatible con Safari 12: sin gap en flex, clamp, inset ni aspect-ratio */
+:root{--fondo:#f1f2f1;--tinta:#1b1e20;--gris:#666c70;--linea:rgba(27,30,32,.14);--acento:#7b3550}
+.manana{--fondo:#e9eef1}
+.tarde{--fondo:#ebe6e6}
+.noche{--fondo:#0f1113;--tinta:#e4e6e7;--gris:#8d9498;--linea:rgba(228,230,231,.16);--acento:#dc9db4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--fondo);color:var(--tinta);font:18px/1.45 "Avenir Next","Helvetica Neue",Arial,sans-serif;overflow:hidden;transition:background-color 3s}
+#app{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:32px 48px 16px}
+nav{display:flex;padding:0 36px;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:68px;padding:0;color:var(--gris);font-weight:400;font-size:17px}
+nav button.on{color:var(--tinta);font-weight:600}
+h1{font-size:40px;line-height:1.15;font-weight:300;letter-spacing:-.5px;margin:0 0 28px}
+h2{font-size:16px;font-weight:500;color:var(--gris);margin:0 0 8px}
+p{margin:0 0 12px}
+button,input,textarea,select{font:inherit;color:inherit;margin:0;-webkit-appearance:none;border-radius:0}
+button{min-height:46px;padding:8px 0;border:0;background:none;font-weight:500;text-align:center;cursor:pointer}
+button.pri{background:var(--tinta);color:var(--fondo);border-radius:23px;padding:8px 24px}
+button.baja{color:var(--gris)}
+input,textarea,select{width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--linea);background:none}
+input,select{height:48px}
+textarea{resize:none;display:block}
+::placeholder{color:var(--gris);opacity:1}
+input:focus,textarea:focus,select:focus{outline:0;border-bottom-color:var(--tinta);box-shadow:0 1px 0 var(--tinta)}
+button:focus{outline:0}
+button:focus-visible{outline:2px solid var(--acento);outline-offset:3px}
+label{display:block;font-size:16px;color:var(--gris);margin-bottom:22px}
+label input,label textarea{font-size:19px;color:var(--tinta)}
+.gris{color:var(--gris)}
+.fila{display:flex;align-items:center}
+.fila>*+*{margin-left:26px}
+.fila input,.fila select{flex:1;min-width:0}
+.cab{display:flex;align-items:center;justify-content:space-between;margin:-14px 0 30px;color:var(--gris)}
+.cab button{font-weight:400}
+/* Hoy */
+.fecha{display:flex;justify-content:space-between;font-size:24px;font-weight:400}
+.fecha span+span{color:var(--gris);text-align:right;margin-left:20px}
+.reloj{font-size:208px;line-height:1;font-weight:200;letter-spacing:-9px;margin:0 0 24px -10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.comidas{display:grid;grid-template-columns:1fr 1fr;grid-gap:40px;margin-bottom:32px}
+.plato{display:block;width:100%;min-height:0;padding:0;text-align:left;font-size:29px;line-height:1.25;font-weight:400;overflow-wrap:break-word;white-space:pre-wrap}
+.ya .plato{color:var(--gris)}
+.bloque{margin-bottom:24px}
+.prox{display:flex;align-items:baseline;padding:13px 0;border-top:1px solid var(--linea);font-size:20px}
+.prox .cuando{width:128px;flex:none;color:var(--gris);font-size:18px}
+.prox .que{flex:1;min-width:0;overflow-wrap:break-word}
+.prox .det{margin-left:16px;color:var(--gris);font-size:18px;white-space:nowrap}
+.prox.cum .det{color:var(--acento)}
+.fiesta{font-size:34px;line-height:1.2;font-weight:300;color:var(--acento);margin:-10px 0 26px}
+.mins{display:flex;justify-content:space-between;align-items:center;margin-right:-10px}
+.mins button{min-width:52px;font-size:22px;font-weight:400}
+.pie{display:flex;justify-content:space-between;width:100%;font-weight:400;text-align:left;border-top:1px solid var(--linea);padding:14px 0}
+/* Avisos */
+#avisos{padding:0 48px}
+.aviso{display:flex;align-items:center;border-top:1px solid var(--linea);padding:8px 0}
+.aviso b{font-size:40px;font-weight:300;font-variant-numeric:tabular-nums;margin-right:20px;line-height:1.2}
+.aviso span{flex:1;color:var(--gris)}
+.aviso.suena{background:var(--acento);margin:0 -48px;padding:10px 48px;border:0;color:var(--fondo)}
+.aviso.suena span{color:inherit;font-size:21px}
+/* Listas */
+.item{display:flex;align-items:center;border-top:1px solid var(--linea)}
+.item>button.txt{flex:1;text-align:left;font-weight:400;font-size:21px;min-height:58px;min-width:0;overflow-wrap:break-word}
+.item.ok .txt{color:var(--gris);text-decoration:line-through}
+.marca{display:inline-block;width:20px;height:20px;border:1px solid var(--gris);border-radius:10px;margin-right:18px;vertical-align:-3px}
+.ok .marca{background:var(--gris)}
+.cols{column-count:2;column-gap:48px}
+.cols .item{-webkit-column-break-inside:avoid;break-inside:avoid}
+.pasillo{margin:26px 0 8px}
+/* Semana */
+.dia{display:grid;grid-template-columns:120px 1fr 1fr;grid-gap:28px;align-items:center;border-top:1px solid var(--linea);padding:6px 0}
+.dia strong{font-weight:400;color:var(--gris)}
+.dia.hoy strong{font-weight:600;color:var(--tinta)}
+.dia textarea{border:0;font-size:20px;line-height:1.3;padding:8px 0;height:68px}
+.dia textarea:focus{box-shadow:0 1px 0 var(--tinta)}
+.dia button{text-align:left;font-weight:400;font-size:18px;line-height:1.3;min-width:0;overflow-wrap:break-word}
+.dia button.puesto{font-weight:600;color:var(--acento)}
+/* Mes */
+.mes{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:34px;text-align:center}
+.mes div{font-size:15px;color:var(--gris);padding-bottom:6px}
+.mes button{height:60px;padding:0;font-size:21px;font-weight:300;position:relative}
+.mes button i{display:block;width:44px;height:44px;line-height:44px;margin:0 auto;border-radius:22px;font-style:normal}
+.mes button.hoy i{font-weight:600;box-shadow:inset 0 0 0 1px var(--tinta)}
+.mes button.sel i{background:var(--tinta);color:var(--fondo)}
+.mes u{position:absolute;left:50%;bottom:0;width:5px;height:5px;margin-left:-2px;border-radius:3px;background:var(--gris)}
+.mes u.c{background:var(--acento)}
+.mes button.fer i{color:var(--acento);font-weight:500}
+.mes button.fer.sel i{color:var(--fondo)}
+.op{display:flex;margin:6px 0 10px}
+.op button{margin-right:28px;color:var(--gris);font-weight:400}
+.op button.on{color:var(--tinta);font-weight:600}
+/* Receta */
+.receta{display:grid;grid-template-columns:5fr 8fr;grid-gap:48px}
+.ing div{padding:9px 0;border-top:1px solid var(--linea)}
+.pasos>div{padding:14px 0;border-top:1px solid var(--linea)}
+.pasos .paso{display:block;width:100%;min-height:0;padding:0;text-align:left;font-weight:400;white-space:pre-wrap}
+.pasos .hecho .paso{color:var(--gris);text-decoration:line-through}
+.pasos .cron{font-size:18px;color:var(--acento);margin-right:24px}
+.pasos{font-size:22px;line-height:1.5;overflow-wrap:break-word}
+@media (orientation:landscape) and (min-width:900px){
+ main.inicio{padding-top:36px}
+ .inicio .hoja{display:grid;grid-template-columns:1fr 1fr;grid-gap:64px}
+ .reloj{font-size:178px;letter-spacing:-8px;margin-bottom:34px}
+ .comidas{grid-template-columns:1fr;grid-gap:24px;margin-bottom:0}
+ .fecha{display:block}.fecha span{display:block;text-align:left}.fecha span+span{margin:2px 0 0;font-size:20px;text-align:left}
+}
+@media (max-width:600px){
+ main{padding:24px 22px}nav{padding:0 8px}nav button{font-size:15px}#avisos{padding:0 22px}.aviso.suena{margin:0 -22px;padding:10px 22px}
+ .reloj{font-size:112px;letter-spacing:-5px;margin-left:-5px}.comidas,.receta{grid-template-columns:1fr;grid-gap:22px}.cols{column-count:1}
+ .dia{grid-template-columns:1fr 1fr;grid-gap:6px 20px}.dia strong{grid-column:1 / -1;padding-top:8px}.fila>*+*{margin-left:14px}.prox .cuando{width:92px}h1{font-size:32px}.op button{margin-right:14px;font-size:16px}.parte{flex-wrap:wrap}.parte input:first-child{flex:1 0 100%}.parte>*:nth-child(2){margin-left:0}
+}
+/* Portada con foto */
+#fondo{display:none}
+.portada{transition:none;--fondo:#000;--tinta:#fff;--gris:rgba(255,255,255,.72);--linea:rgba(255,255,255,.22);--acento:#f0b4c8}
+.portada #fondo{display:block;position:absolute;top:0;right:0;bottom:0;left:0;background-color:#000;background-size:cover;background-repeat:no-repeat}
+.portada #fondo:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.12) 27%,rgba(0,0,0,0) 38%,rgba(0,0,0,.66) 52%,rgba(0,0,0,.9) 70%,rgba(0,0,0,.94))}
+.portada.noche #fondo{opacity:.72}
+.portada .hoja{display:flex;flex-direction:column;justify-content:space-between;min-height:100%}
+.portada .reloj{font-size:168px;letter-spacing:-7px;margin:0 0 14px -8px}
+.portada .fiesta{margin:0}
+.portada .plato{font-size:29px;font-weight:500;line-height:1.2}
+.portada .comidas{margin-bottom:22px;grid-gap:36px}
+.portada .bloque{margin-bottom:12px}
+.portada .prox{padding:9px 0}
+.portada .pie{padding:8px 0 0}
+.portada main{padding-bottom:4px}
+.ajuste{margin-bottom:44px}
+.muestra{width:120px;height:160px;background-size:cover;background-color:var(--linea);margin-bottom:14px}
+.archivo{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media (orientation:landscape) and (min-width:900px){
+ .portada #fondo{left:46%}
+ .portada #fondo:after{background:linear-gradient(90deg,#000,rgba(0,0,0,.35) 22%,rgba(0,0,0,0) 45%),linear-gradient(rgba(0,0,0,0) 72%,rgba(0,0,0,.85))}
+ .portada{background:#000}
+ .portada .inicio .hoja{display:flex;width:49%}
+ .portada .reloj{font-size:132px;letter-spacing:-6px;margin-bottom:8px}
+ .portada main{padding-top:26px}
+ .portada .bloque .prox{padding:7px 0;font-size:18px}
+ .portada .bloque{margin-bottom:6px}
+ .portada .comidas{margin-bottom:14px}
+ .portada .comidas{grid-template-columns:1fr 1fr;grid-gap:28px}
+ .portada .plato{font-size:23px}
+}
+@media (max-width:600px){.portada .reloj{font-size:104px}.portada .plato{font-size:25px}.portada .comidas{grid-template-columns:1fr 1fr;grid-gap:20px}}
+</style>
+</head>
+<body>
+<div id="fondo"></div>
+<div id="app"><main id="main"></main><div id="avisos"></div><nav id="nav"></nav></div>
+<script>
+(function(){
+'use strict';
+var CLAVE='panel-cocina-v1';
+var DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var ORDEN=[1,2,3,4,5,6,0];
+var REPITE=[['','Una vez'],['s','Cada semana'],['m','Cada mes'],['a','Cada año']];
+var TABS=[['hoy','Hoy'],['menu','Menú'],['compras','Compras'],['recetas','Recetas'],['cal','Fechas']];
+var main=id('main'),tab='hoy',receta=null,editando=false,mes=null,sel=null,repite='',errorGuardar=false,momento='',ultimoToque=Date.now(),vistos={};
+var BASE=[{"n": "Cazuela de pollo", "i": "2 trutros enteros de pollo sin piel\n2 papas medianas\n2 trozos de zapallo camote\n1 choclo partido por la mitad\n1/2 cebolla\n1 zanahoria\n1/2 taza de porotos verdes\n2 cucharadas de arroz\nOrégano y sal\nCilantro", "p": "Para 2 personas.\n\n1. Dora el pollo en una olla con 1 cucharadita de aceite, 3 minutos por lado.\n\n2. Agrega la cebolla en pluma, la zanahoria en rodajas y el orégano. Cocina 5 minutos.\n\n3. Cubre con 1 litro de agua caliente, sala poco y cocina 20 minutos a fuego medio.\n\n4. Suma las papas y el arroz. A los 10 minutos agrega zapallo, choclo y porotos verdes.\n\n5. Cocina 15 minutos más, hasta que la papa esté blanda y el pollo no tenga partes rosadas junto al hueso. Sirve con cilantro."}, {"n": "Porotos granados con mazamorra", "i": "500 g de porotos granados (peso con vaina)\n2 choclos\n200 g de zapallo camote\n1/2 cebolla\n1 diente de ajo\n1/2 cucharadita de ají de color\nAlbahaca fresca\nSal", "p": "Para 2 personas.\n\n1. Desgrana los porotos y cuécelos en agua que los cubra bien, 30 a 40 minutos, hasta que estén blandos.\n\n2. Aparte, sofríe la cebolla en cubos con el ajo y el ají de color en 1 cucharada de aceite.\n\n3. Agrega el sofrito y el zapallo en cubos a los porotos. Cocina 15 minutos.\n\n4. Ralla o muele el choclo con la albahaca e incorpóralo.\n\n5. Revuelve seguido 10 minutos a fuego bajo, hasta que espese. Sala al final."}, {"n": "Charquicán", "i": "200 g de carne molida baja en grasa\n2 papas\n250 g de zapallo camote\n1/2 taza de choclo desgranado\n1/2 taza de porotos verdes o arvejas\n1/2 cebolla\n1 diente de ajo\n1/2 cucharadita de ají de color\nComino, orégano y sal\n2 huevos", "p": "Para 2 personas.\n\n1. Sofríe la cebolla en cubos y el ajo por 5 minutos. Suma la carne y los aliños, y cocina hasta que no quede rosada.\n\n2. Agrega las papas y el zapallo en cubos, con 1 taza de agua caliente.\n\n3. Tapa y cocina 20 minutos.\n\n4. Suma el choclo y los porotos verdes. Cocina 10 minutos más.\n\n5. Muele a medias con una cuchara de palo y sirve con un huevo a la plancha o duro."}, {"n": "Lentejas guisadas", "i": "1 taza de lentejas\n1/2 cebolla\n1 zanahoria\n1/4 pimentón rojo\n1 diente de ajo\n1 papa\n1 puñado de espinaca\n1/2 cucharadita de ají de color\nComino, orégano y sal", "p": "Para 2 personas.\n\n1. Enjuaga las lentejas. Si puedes, remójalas 2 horas y bota esa agua.\n\n2. Sofríe cebolla, zanahoria, pimentón y ajo picados en 1 cucharada de aceite, 6 minutos.\n\n3. Suma los aliños, las lentejas y 4 tazas de agua caliente. Cocina 20 minutos tapado.\n\n4. Agrega la papa en cubos y cocina 20 minutos más, revolviendo de vez en cuando.\n\n5. Incorpora la espinaca, sala y deja reposar 5 minutos."}, {"n": "Pastel de choclo", "i": "4 choclos, o 500 g de choclo molido\n1/4 taza de leche\nAlbahaca\n200 g de carne molida baja en grasa\n1 cebolla grande\n1 pechuga de pollo chica cocida\n1 huevo duro\n4 aceitunas\nAjí de color, comino y sal", "p": "Para 2 personas.\n\n1. Muele el choclo con la leche y la albahaca. Cocínalo a fuego bajo 12 minutos, revolviendo, hasta que espese.\n\n2. Para el pino, sofríe la cebolla en cubos 10 minutos. Agrega la carne y los aliños, y cocina 12 minutos.\n\n3. En dos pocillos de greda pon el pino, el pollo desmenuzado, medio huevo y las aceitunas.\n\n4. Cubre con la pasta de choclo.\n\n5. Hornea a 200 °C por 30 minutos, hasta que se dore."}, {"n": "Tomaticán", "i": "250 g de carne de vacuno magra en tiras\n3 tomates maduros\n1 cebolla\n1 taza de choclo desgranado\n1 diente de ajo\nOrégano, pimienta y sal\nPerejil", "p": "Para 2 personas.\n\n1. Dora la carne a fuego fuerte y resérvala.\n\n2. En la misma olla cocina la cebolla en pluma con el ajo por 8 minutos.\n\n3. Agrega los tomates pelados en gajos y el orégano. Cocina 10 minutos.\n\n4. Suma el choclo y la carne. Cocina 10 minutos más a fuego medio.\n\n5. Corrige la sal y termina con perejil."}, {"n": "Pollo al horno con papas", "i": "2 trutros enteros de pollo sin piel\n2 papas grandes\n1 zanahoria\n1 cebolla\n2 dientes de ajo\n1/2 limón\n1/2 cucharadita de ají de color\nOrégano, pimienta y sal\n1 1/2 cucharadas de aceite de oliva", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C.\n\n2. Mezcla aceite, ajo picado, jugo de limón, ají de color, orégano, sal y pimienta.\n\n3. Pon en una fuente las papas en gajos, la zanahoria y la cebolla. Acomoda el pollo encima y báñalo todo con la mezcla.\n\n4. Hornea 45 a 50 minutos, dando vuelta las papas a la mitad.\n\n5. Está listo cuando el jugo del pollo sale transparente, o a 74 °C en el centro."}, {"n": "Tallarines con salsa boloñesa", "i": "160 g de tallarines, ojalá integrales\n200 g de carne molida baja en grasa\n1/2 cebolla\n1 zanahoria\n1 diente de ajo\n250 g de salsa de tomate\nOrégano, laurel, pimienta y sal\nQueso rallado", "p": "Para 2 personas.\n\n1. Sofríe la cebolla y la zanahoria picadas finas por 8 minutos. Agrega el ajo y cocina 1 minuto.\n\n2. Suma la carne y desgránala hasta que se dore.\n\n3. Agrega la salsa de tomate, un chorro de agua, orégano y laurel. Cocina 20 minutos a fuego bajo.\n\n4. Cuece los tallarines según el paquete.\n\n5. Mezcla la pasta con la salsa y sirve con un poco de queso."}, {"n": "Reineta al horno", "i": "2 filetes de reineta\n2 tomates\n1/2 cebolla\n1 diente de ajo\n1/4 taza de vino blanco o caldo\n1/2 limón\n1 cucharada de aceite de oliva\nOrégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C.\n\n2. Haz una cama de cebolla en pluma y tomate en rodajas. Agrega ajo, aceite, sal y orégano, y hornea 15 minutos.\n\n3. Revisa que los filetes no tengan espinas y salpimiéntalos.\n\n4. Ponlos sobre las verduras y agrega el vino.\n\n5. Hornea 12 a 15 minutos, hasta que el pescado esté opaco y se separe en láminas. Termina con limón."}, {"n": "Tortilla de acelga", "i": "1/2 atado de acelga\n3 huevos\n1/2 cebolla\n1 diente de ajo\n2 cucharadas de avena\n2 cucharadas de queso rallado\nNuez moscada, pimienta y sal", "p": "Para 2 personas.\n\n1. Lava la acelga, cuécela 5 minutos y estrújala muy bien. Pícala.\n\n2. Sofríe la cebolla en cubos y el ajo por 6 minutos.\n\n3. Bate los huevos y mezcla con la acelga, el sofrito, la avena, el queso y los aliños.\n\n4. Cocina en un sartén chico aceitado a fuego bajo, 6 minutos tapado.\n\n5. Da vuelta con un plato y cocina 4 minutos más, hasta que cuaje en el centro."}, {"n": "Crema de zapallo", "i": "500 g de zapallo camote\n1/2 cebolla\n1 zanahoria\n1 diente de ajo\n2 tazas de caldo de verduras\n2 cucharadas de yogur natural sin azúcar\nNuez moscada, pimienta y sal", "p": "Para 2 personas.\n\n1. Sofríe la cebolla y el ajo por 6 minutos en 1 cucharadita de aceite.\n\n2. Agrega el zapallo y la zanahoria en cubos, y cubre con el caldo.\n\n3. Cocina 20 minutos, hasta que todo esté blando.\n\n4. Deja entibiar unos minutos y licúa con cuidado, sin llenar el vaso.\n\n5. Calienta con los aliños y sirve con una cucharada de yogur."}, {"n": "Panqueques de avena", "i": "1 huevo\n3/4 taza de leche\n3/4 taza de avena\n1 plátano chico\nCanela\nFruta fresca y yogur natural para servir", "p": "Para 2 personas.\n\n1. Licúa huevo, leche, avena, plátano y canela.\n\n2. Deja reposar 10 minutos para que espese.\n\n3. Calienta un sartén antiadherente con muy poco aceite.\n\n4. Vierte porciones chicas y cocina 2 minutos por lado a fuego medio-bajo.\n\n5. Sirve con fruta y yogur. Salen unos 6."}, {"n": "Salmón al horno con brócoli", "i": "2 filetes de salmón\n1 brócoli chico\n1 taza de tomates cherry\n1 diente de ajo\n1/2 limón\n1 cucharada de aceite de oliva\nEneldo u orégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C.\n\n2. Mezcla el brócoli en ramitos y los tomates con el aceite, el ajo y una pizca de sal. Hornea 8 minutos.\n\n3. Revisa que el salmón no tenga espinas. Ponlo en la misma fuente con eneldo, pimienta y limón.\n\n4. Hornea 12 a 15 minutos, hasta que esté opaco y se separe en láminas.\n\n5. Sirve con limón fresco."}, {"n": "Ensalada de quínoa y garbanzos", "i": "1/2 taza de quínoa\n1 taza de garbanzos cocidos\n1 pepino chico\n1 tomate\n1/4 cebolla morada\n1/2 palta\nPerejil\n1/2 limón\n1 cucharada de aceite de oliva\nSal", "p": "Para 2 personas.\n\n1. Lava la quínoa en un colador hasta que el agua salga clara.\n\n2. Cuécela en 1 taza de agua, tapada, 15 minutos a fuego bajo. Déjala enfriar.\n\n3. Enjuaga los garbanzos y pica las verduras en cubos.\n\n4. Mezcla todo con limón, aceite, perejil y sal.\n\n5. Agrega la palta justo antes de servir."}, {"n": "Pollo a la plancha con ensalada chilena", "i": "2 filetes de pechuga de pollo\n2 tomates\n1/2 cebolla\nCilantro\n2 papas chicas\n1 diente de ajo\n1/2 limón\n1 cucharada de aceite de oliva\nOrégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Cuece las papas con cáscara 20 a 25 minutos.\n\n2. Adoba el pollo con ajo, limón, orégano y pimienta por 10 minutos.\n\n3. Corta la cebolla en pluma, enjuágala con agua fría y mézclala con el tomate, el cilantro, el aceite y la sal.\n\n4. Cocina el pollo a fuego medio-alto, 5 a 6 minutos por lado, hasta que no quede rosado al centro.\n\n5. Déjalo reposar 3 minutos y sirve con la ensalada y las papas."}, {"n": "Garbanzos con espinaca", "i": "1 1/2 tazas de garbanzos cocidos\n3 tazas de espinaca\n1/2 cebolla\n1 tomate\n2 dientes de ajo\n1/2 cucharadita de comino\n1/2 cucharadita de ají de color\n1 cucharada de aceite de oliva\nSal", "p": "Para 2 personas.\n\n1. Sofríe la cebolla en cubos en el aceite por 6 minutos. Agrega el ajo y los aliños, 1 minuto.\n\n2. Suma el tomate picado y cocina 5 minutos.\n\n3. Agrega los garbanzos enjuagados y 1/2 taza de agua. Cocina 10 minutos.\n\n4. Aplasta unos pocos para espesar la salsa.\n\n5. Incorpora la espinaca lavada y revuelve 2 minutos, hasta que se ablande."}, {"n": "Salteado de pollo y verduras", "i": "250 g de pechuga de pollo\n1/2 pimentón rojo\n1 zanahoria\n1 taza de brócoli\n1/2 cebolla\n1 diente de ajo\n1 trozo chico de jengibre\n1 1/2 cucharadas de salsa de soya baja en sodio\n1/2 taza de arroz integral\n1 cucharada de aceite", "p": "Para 2 personas.\n\n1. Cuece el arroz integral según el paquete. Demora unos 35 minutos, así que parte por ahí.\n\n2. Corta el pollo en tiras y saltéalo a fuego fuerte 6 minutos, hasta que no quede rosado. Resérvalo.\n\n3. Saltea zanahoria y brócoli 4 minutos. Suma cebolla y pimentón, 3 minutos más.\n\n4. Agrega el ajo y el jengibre rallado, 1 minuto.\n\n5. Vuelve el pollo al sartén con la soya, mezcla y sirve sobre el arroz."}, {"n": "Zapallitos italianos rellenos", "i": "2 zapallos italianos\n200 g de pavo molido\n1/2 cebolla\n1 tomate\n1 diente de ajo\n40 g de queso fresco\nOrégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C. Parte los zapallos a lo largo, ahuécalos y guarda la pulpa.\n\n2. Hornea las mitades 12 minutos.\n\n3. Sofríe cebolla y ajo 5 minutos. Suma el pavo y cocina hasta que no quede rosado.\n\n4. Agrega la pulpa y el tomate picados con los aliños. Cocina 8 minutos, hasta que se seque.\n\n5. Rellena, pon el queso encima y hornea 12 minutos."}, {"n": "Ensalada tibia de lentejas", "i": "1 1/2 tazas de lentejas cocidas\n1 zanahoria\n1/2 pimentón\n1 tomate\n2 huevos\n2 puñados de hojas verdes\n1 cucharada de aceite de oliva\n1 cucharada de vinagre\n1 cucharadita de mostaza\nSal y pimienta", "p": "Para 2 personas.\n\n1. Cuece los huevos 10 minutos y enfríalos en agua.\n\n2. Saltea la zanahoria y el pimentón en cubos por 5 minutos.\n\n3. Agrega las lentejas y calienta 3 minutos.\n\n4. Bate aceite, vinagre, mostaza, sal y pimienta.\n\n5. Mezcla con las lentejas y el tomate. Sirve sobre las hojas verdes con el huevo en cuartos."}, {"n": "Omelette de champiñones y espinaca", "i": "4 huevos\n1 taza de champiñones\n2 tazas de espinaca\n1/4 cebolla\n40 g de queso fresco\n1 cucharadita de aceite\nPimienta y sal\n2 rebanadas de pan integral", "p": "Para 2 personas.\n\n1. Saltea la cebolla y los champiñones laminados 6 minutos, hasta que se seque el líquido.\n\n2. Agrega la espinaca y cocina 1 minuto. Reserva.\n\n3. Bate los huevos con sal y pimienta. Vierte la mitad en un sartén aceitado a fuego medio-bajo.\n\n4. Cuando esté casi cuajado, pon la mitad del relleno y del queso, dobla y cocina 1 minuto más.\n\n5. Repite con el resto y sirve con pan integral."}, {"n": "Merluza en papillote", "i": "2 filetes de merluza\n1 zapallo italiano chico\n1 zanahoria\n1 tomate\n1/2 limón\n1 cucharada de aceite de oliva\nPerejil o eneldo, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C y corta dos hojas grandes de papel mantequilla.\n\n2. Corta el zapallo y la zanahoria en tiras muy finas y repártelas en las hojas.\n\n3. Revisa que la merluza no tenga espinas. Ponla encima con el tomate, el limón, las hierbas, el aceite y la sal.\n\n4. Cierra bien los paquetes doblando los bordes.\n\n5. Hornea 15 a 18 minutos. Ábrelos con cuidado por el vapor y comprueba que el pescado esté opaco."}, {"n": "Crema de zapallo italiano", "i": "2 zapallos italianos\n1 papa chica\n1/2 cebolla\n1 diente de ajo\n2 tazas de caldo de verduras\n2 huevos duros\n1 cucharadita de aceite de oliva\nPimienta y sal", "p": "Para 2 personas.\n\n1. Sofríe la cebolla y el ajo por 5 minutos en el aceite.\n\n2. Agrega la papa en cubos y el caldo. Cocina 10 minutos.\n\n3. Suma el zapallo en rodajas y cocina 8 minutos más.\n\n4. Deja entibiar y licúa con cuidado, sin llenar el vaso.\n\n5. Calienta, corrige la sal y sirve con huevo duro picado."}, {"n": "Fajitas de pollo integrales", "i": "250 g de pechuga de pollo\n4 tortillas integrales chicas\n1 pimentón\n1 cebolla\n1 tomate\n1/2 palta\n2 cucharadas de yogur natural sin azúcar\n1/2 limón\nComino, ají de color y sal\n1 cucharada de aceite", "p": "Para 2 personas.\n\n1. Corta el pollo en tiras y adóbalo con comino, ají de color, limón y sal.\n\n2. Saltéalo a fuego fuerte 6 a 7 minutos, hasta que no quede rosado. Resérvalo.\n\n3. En el mismo sartén saltea la cebolla y el pimentón en tiras por 6 minutos. Junta con el pollo.\n\n4. Calienta las tortillas 30 segundos por lado.\n\n5. Arma con tomate, palta y una cucharada de yogur."}, {"n": "Arroz integral con huevo y verduras", "i": "1/2 taza de arroz integral\n2 huevos\n1/2 taza de arvejas\n1 zanahoria\n1/2 pimentón\n1 cebollín\n1 cucharada de salsa de soya baja en sodio\n1 cucharada de aceite", "p": "Para 2 personas.\n\n1. Cuece el arroz según el paquete, unos 35 minutos.\n\n2. Saltea la zanahoria en cubos chicos 4 minutos. Suma pimentón y arvejas, 4 minutos más.\n\n3. Haz un espacio en el sartén, echa los huevos batidos y revuelve hasta que cuajen bien.\n\n4. Agrega el arroz y la soya. Saltea 3 minutos.\n\n5. Termina con cebollín picado."}, {"n": "Pechuga a la mostaza con verduras asadas", "i": "2 filetes de pechuga de pollo\n1 zapallo italiano\n1 zanahoria\n1/2 pimentón rojo\n1/2 cebolla\n1 cucharada de mostaza\n1 diente de ajo\n1/2 limón\n1 cucharada de aceite de oliva\nOrégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C.\n\n2. Corta las verduras en trozos parejos, mézclalas con la mitad del aceite y hornéalas 15 minutos.\n\n3. Mezcla mostaza, ajo, limón, orégano y el resto del aceite. Unta el pollo.\n\n4. Pon el pollo sobre las verduras y hornea 20 minutos, hasta que no quede rosado al centro o marque 74 °C.\n\n5. Deja reposar 5 minutos antes de cortar.", "v": 3}, {"n": "Pollo al limón con quínoa", "i": "2 filetes de pechuga de pollo\n1/2 taza de quínoa\n1 taza de brócoli\n1 limón\n1 diente de ajo\n1/2 taza de caldo de verduras\n1 cucharada de aceite de oliva\nPerejil\nPimienta y sal", "p": "Para 2 personas.\n\n1. Lava la quínoa y cuécela en 1 taza de agua, tapada, 15 minutos a fuego bajo.\n\n2. Dora el pollo en el aceite, 4 minutos por lado. Resérvalo.\n\n3. En el mismo sartén cocina el ajo unos segundos. Agrega el caldo y el jugo de medio limón.\n\n4. Vuelve el pollo, suma el brócoli, tapa y cocina 7 minutos, hasta que el pollo no quede rosado al centro.\n\n5. Sirve con la quínoa, perejil y limón en rodajas.", "v": 3}, {"n": "Brochetas de pollo y verduras", "i": "300 g de pechuga de pollo\n1 pimentón\n1 cebolla\n1 zapallo italiano\n2 cucharadas de yogur natural sin azúcar\n1 diente de ajo\n1/2 limón\n1/2 cucharadita de ají de color\n1 cucharada de aceite de oliva\nHojas verdes\nOrégano y sal", "p": "Para 2 personas.\n\n1. Corta el pollo en cubos y mézclalo con yogur, ajo, limón, ají de color, orégano y sal. Refrigéralo 30 minutos.\n\n2. Precalienta el horno a 220 °C. Si los palitos son de madera, remójalos mientras tanto.\n\n3. Arma las brochetas alternando pollo y verduras, y píntalas con el aceite.\n\n4. Hornea 18 a 20 minutos, dándolas vuelta a la mitad, hasta que el pollo no quede rosado por dentro.\n\n5. Sirve sobre hojas verdes.", "v": 3}, {"n": "Pollo al curry con yogur", "i": "300 g de pechuga de pollo\n1/2 cebolla\n1 zanahoria\n1 tomate\n1 diente de ajo\n2 cucharaditas de curry en polvo\n1/2 taza de yogur natural sin azúcar\n1/2 taza de arroz integral\n1 cucharada de aceite\nCilantro y sal", "p": "Para 2 personas.\n\n1. Cuece el arroz integral según el paquete. Demora unos 35 minutos.\n\n2. Sofríe la cebolla y la zanahoria picadas por 7 minutos. Agrega el ajo y el curry, y revuelve 1 minuto.\n\n3. Suma el pollo en cubos y dóralo 5 minutos.\n\n4. Agrega el tomate picado y 1/4 de taza de agua. Cocina 10 minutos, hasta que el pollo no quede rosado.\n\n5. Apaga el fuego, incorpora el yogur y sirve con el arroz y cilantro.", "v": 3}, {"n": "Pechuga rellena con espinaca y quesillo", "i": "2 filetes gruesos de pechuga de pollo\n2 tazas de espinaca\n80 g de quesillo\n1 diente de ajo\n1 taza de tomates cherry\n1 cucharada de aceite de oliva\nOrégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 200 °C. Saltea la espinaca con el ajo 2 minutos y estrújala.\n\n2. Mezcla la espinaca con el quesillo desmenuzado y pimienta.\n\n3. Abre cada pechuga por el costado como un bolsillo, rellena y cierra con palitos.\n\n4. Dora 2 minutos por lado en el aceite y pasa a una fuente con los tomates.\n\n5. Hornea 20 minutos, hasta que el pollo no quede rosado o marque 74 °C. Saca los palitos antes de servir.", "v": 3}, {"n": "Ensalada César liviana", "i": "250 g de pechuga de pollo\n1 lechuga costina\n1 rebanada de pan integral\n3 cucharadas de yogur natural sin azúcar\n1 cucharadita de mostaza\n1/2 limón\n1 diente de ajo chico\n2 cucharadas de queso rallado\n1 cucharadita de aceite de oliva\nPimienta y sal", "p": "Para 2 personas.\n\n1. Cocina la pechuga a la plancha, 6 minutos por lado, hasta que no quede rosada al centro. Déjala reposar.\n\n2. Tuesta el pan en cubos con el aceite, 5 minutos en sartén.\n\n3. Mezcla yogur, mostaza, limón, ajo molido, pimienta y la mitad del queso.\n\n4. Lava, seca y corta la lechuga. Mézclala con el aliño.\n\n5. Sirve con el pollo en láminas, el pan y el resto del queso.", "v": 3}, {"n": "Sopa de pollo y verduras", "i": "250 g de pechuga de pollo\n1 papa\n1 zanahoria\n1/2 zapallo italiano\n1 rama de apio\n1/2 cebolla\n1 diente de ajo\n2 cucharadas de quínoa\nCilantro\nOrégano y sal", "p": "Para 2 personas.\n\n1. Sofríe la cebolla, el ajo, la zanahoria y el apio picados por 6 minutos en 1 cucharadita de aceite.\n\n2. Agrega la pechuga entera, la papa en cubos, la quínoa lavada y 1 litro de agua.\n\n3. Cocina 20 minutos a fuego medio, hasta que el pollo no quede rosado al centro.\n\n4. Saca el pollo, desmenúzalo y devuélvelo a la olla con el zapallo en cubos.\n\n5. Cocina 6 minutos más, corrige la sal y sirve con cilantro.", "v": 3}, {"n": "Ensalada de atún y garbanzos", "i": "2 latas de atún al agua\n1 taza de garbanzos cocidos\n1 tomate\n1 pepino chico\n1/4 cebolla morada\n2 puñados de hojas verdes\n1/2 limón\n1 cucharada de aceite de oliva\nPerejil\nPimienta", "p": "Para 2 personas.\n\n1. Escurre el atún. Enjuaga y escurre los garbanzos.\n\n2. Pica el tomate y el pepino en cubos, y la cebolla en pluma fina.\n\n3. Mezcla limón, aceite, perejil y pimienta.\n\n4. Junta todo y revuelve con cuidado para no deshacer el atún.\n\n5. Sirve sobre las hojas verdes. Prueba antes de salar, porque el atún ya trae sal.", "v": 3}, {"n": "Tomates rellenos con atún", "i": "4 tomates grandes\n2 latas de atún al agua\n1 huevo\n1/2 taza de choclo desgranado cocido\n1/2 palta\n1 cucharada de yogur natural sin azúcar\n1/2 limón\nCilantro\nPimienta\nHojas verdes", "p": "Para 2 personas.\n\n1. Cuece el huevo 10 minutos, enfríalo y pícalo.\n\n2. Corta la tapa de los tomates, ahuécalos y dales vuelta para que escurran.\n\n3. Muele la palta con limón y yogur.\n\n4. Mezcla con el atún escurrido, el choclo, el huevo y el cilantro.\n\n5. Rellena los tomates y sirve sobre hojas verdes.", "v": 3}, {"n": "Hamburguesas de atún y avena", "i": "2 latas de atún al agua\n1 huevo\n1/3 taza de avena\n1/4 cebolla\n1 zanahoria chica\nPerejil\n1 cucharada de aceite\n1 tomate\n2 tazas de hojas verdes\n1/2 limón\nPimienta", "p": "Para 2 personas.\n\n1. Escurre muy bien el atún. Ralla la zanahoria y pica fina la cebolla.\n\n2. Mezcla atún, huevo, avena, zanahoria, cebolla, perejil y pimienta. Deja reposar 10 minutos.\n\n3. Forma 4 hamburguesas apretando bien.\n\n4. Cocínalas a fuego medio en el aceite, 4 minutos por lado, hasta que estén firmes y doradas.\n\n5. Sirve con ensalada de hojas verdes, tomate y limón.", "v": 3}, {"n": "Fajitas de atún y palta", "i": "2 latas de atún al agua\n4 tortillas integrales chicas\n1/2 palta\n1 tomate\n1/4 repollo morado\n1 zanahoria\n2 cucharadas de yogur natural sin azúcar\n1/2 limón\nCilantro\nPimienta", "p": "Para 2 personas.\n\n1. Escurre el atún y mézclalo con yogur, limón, cilantro y pimienta.\n\n2. Corta el repollo muy fino, ralla la zanahoria y pica el tomate.\n\n3. Calienta las tortillas 30 segundos por lado.\n\n4. Reparte la palta molida, las verduras y el atún.\n\n5. Enrolla y sirve de inmediato.", "v": 3}, {"n": "Tallarines integrales con atún y tomate", "i": "160 g de tallarines integrales\n2 latas de atún al agua\n3 tomates\n1/2 cebolla\n2 dientes de ajo\n2 tazas de espinaca\n4 aceitunas\n1 cucharada de aceite de oliva\nOrégano y pimienta", "p": "Para 2 personas.\n\n1. Sofríe la cebolla picada en el aceite por 6 minutos. Agrega el ajo, 1 minuto.\n\n2. Suma los tomates picados y el orégano. Cocina 12 minutos, hasta que se forme una salsa.\n\n3. Cuece los tallarines según el paquete y guarda un poco del agua.\n\n4. Agrega a la salsa el atún escurrido, las aceitunas y la espinaca. Cocina 2 minutos.\n\n5. Mezcla con la pasta y un chorro del agua guardada.", "v": 3}, {"n": "Ensalada de atún, huevo y papas", "i": "1 lata de atún al agua\n2 huevos\n2 papas chicas\n1 taza de porotos verdes\n1 tomate\n2 tazas de hojas verdes\n4 aceitunas\n1 cucharada de aceite de oliva\n1 cucharada de vinagre\n1 cucharadita de mostaza\nPimienta", "p": "Para 2 personas.\n\n1. Cuece las papas con cáscara 20 a 25 minutos.\n\n2. En otra olla cuece los huevos 10 minutos y los porotos verdes 6 minutos. Enfría todo con agua.\n\n3. Bate aceite, vinagre, mostaza y pimienta.\n\n4. Reparte las hojas, las papas en rodajas, los porotos verdes y el tomate.\n\n5. Termina con el atún escurrido, el huevo en cuartos, las aceitunas y el aliño.", "v": 3}, {"n": "Huevos en salsa de tomate", "i": "4 huevos\n4 tomates maduros\n1/2 pimentón rojo\n1/2 cebolla\n2 dientes de ajo\n1/2 cucharadita de comino\n1/2 cucharadita de ají de color\n1 cucharada de aceite de oliva\nCilantro\n2 rebanadas de pan integral\nSal", "p": "Para 2 personas.\n\n1. Sofríe la cebolla y el pimentón en tiras por 8 minutos. Agrega el ajo y los aliños, 1 minuto.\n\n2. Suma los tomates picados y cocina 12 minutos, hasta que espese.\n\n3. Haz cuatro huecos en la salsa y pon un huevo en cada uno.\n\n4. Tapa y cocina 7 minutos a fuego bajo, hasta que la clara y la yema estén firmes.\n\n5. Sirve con cilantro y pan integral.", "v": 3}, {"n": "Frittata de verduras al horno", "i": "4 huevos\n1/2 zapallo italiano\n1/2 pimentón\n1/2 taza de tomates cherry\n1/4 cebolla\n1/4 taza de leche\n40 g de queso fresco\n1 cucharadita de aceite\n2 tazas de hojas verdes\nOrégano, pimienta y sal", "p": "Para 2 personas.\n\n1. Precalienta el horno a 180 °C.\n\n2. Saltea la cebolla, el pimentón y el zapallo en cubos por 7 minutos en el aceite.\n\n3. Bate los huevos con la leche, orégano, pimienta y sal.\n\n4. Pon las verduras en una fuente chica, cubre con el huevo y reparte el queso y los tomates.\n\n5. Hornea 22 minutos, hasta que cuaje en el centro. Sirve con hojas verdes.", "v": 3}, {"n": "Huevos revueltos con tomate y palta", "i": "4 huevos\n2 tomates\n1/2 palta\n1 cebollín\n1 cucharadita de aceite de oliva\n2 rebanadas de pan integral\nPimienta y sal", "p": "Para 2 personas.\n\n1. Pica los tomates y cocínalos en el aceite por 4 minutos, hasta que se seque el jugo.\n\n2. Bate los huevos con pimienta y una pizca de sal.\n\n3. Agrégalos al sartén a fuego bajo y revuelve 3 minutos, hasta que cuajen.\n\n4. Tuesta el pan.\n\n5. Sirve con palta en láminas y cebollín picado.", "v": 3}];
+var VIEJAS={"Cazuela de pollo": 54583785, "Porotos granados con mazamorra": 582140213, "Charquicán": 728914613, "Lentejas guisadas": 839197660, "Pastel de choclo": 602639713, "Tomaticán": 16527163, "Pollo al horno con papas": 50567498, "Tallarines con salsa boloñesa": 74201871, "Reineta al horno": 625317040, "Tortilla de acelga": 298924057, "Crema de zapallo": 96550974, "Panqueques": 493672696};
+var CLAVEFOTO='panel-foto-v1',foto=leerFoto();
+var datos=normal(leer());
+if(datos.base<3)cargarBase();
+
+function id(x){return document.getElementById(x);}
+function leer(){try{return JSON.parse(localStorage.getItem(CLAVE))||{};}catch(e){return {};}}
+function leerFoto(){
+  try{var f=JSON.parse(localStorage.getItem(CLAVEFOTO));return f&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f.d)?{d:f.d,y:[0,50,100].indexOf(f.y)<0?50:f.y}:null;}catch(e){return null;}
+}
+function ponerFoto(){
+  var f=id('fondo').style;
+  f.backgroundImage=foto?'url('+foto.d+')':'none';f.backgroundPosition='50% '+(foto?foto.y:50)+'%';
+}
+function guardarFoto(f){
+  try{if(f)localStorage.setItem(CLAVEFOTO,JSON.stringify(f));else localStorage.removeItem(CLAVEFOTO);}catch(e){return false;}
+  foto=f;ponerFoto();return true;
+}
+function giro(b){ /* orientacion EXIF; Safari 12 no la aplica al dibujar */
+  var v=new DataView(b),p=2,m,e,le,n,i;
+  try{
+    if(v.getUint16(0)!==0xFFD8||(window.CSS&&CSS.supports&&CSS.supports('image-orientation','from-image')))return 1;
+    while(p<v.byteLength-4){
+      m=v.getUint16(p);
+      if(m===0xFFE1&&v.getUint32(p+4)===0x45786966){
+        e=p+10;le=v.getUint16(e)===0x4949;p=e+v.getUint32(e+4,le);n=v.getUint16(p,le);
+        for(i=0;i<n;i++)if(v.getUint16(p+2+i*12,le)===0x0112)return v.getUint16(p+10+i*12,le);
+        return 1;
+      }
+      if((m&0xFF00)!==0xFF00||m===0xFFDA)return 1;
+      p+=2+v.getUint16(p+2);
+    }
+  }catch(x){}
+  return 1;
+}
+function cargarFoto(a,listo){
+  var l=new FileReader();
+  l.onerror=function(){listo('No se pudo leer esa foto.');};
+  l.onload=function(){
+    var o=giro(l.result),u=URL.createObjectURL(a),im=new Image();
+    im.onerror=function(){URL.revokeObjectURL(u);listo('Ese archivo no se puede abrir como foto. Prueba con un JPG.');};
+    im.onload=function(){
+      var w=im.naturalWidth,h=im.naturalHeight,g=o>=5,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas'),x=c.getContext('2d'),q,d;
+      w=Math.round(w*k);h=Math.round(h*k);c.width=g?h:w;c.height=g?w:h;
+      if(o===3){x.translate(w,h);x.rotate(Math.PI);}
+      if(o===6){x.translate(h,0);x.rotate(Math.PI/2);}
+      if(o===8){x.translate(0,w);x.rotate(-Math.PI/2);}
+      x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+      for(q=.86;q>.4;q-=.14){d=c.toDataURL('image/jpeg',q);if(d.length<900000)break;}
+      listo(guardarFoto({d:d,y:foto?foto.y:50})?'':'No hay espacio para guardar la foto en este equipo.');
+    };
+    im.src=u;
+  };
+  l.readAsArrayBuffer(a);
+}
+function lista(x){return Array.isArray(x)?x:[];}
+function texto(x){return typeof x==='string'?x:'';}
+function normal(d){
+  var r={menu:{},compras:[],recetas:[],eventos:[],cumples:[],timers:[],base:d&&d.base>0?Number(d.base):0,llevado:texto(d&&d.llevado)},m=d&&d.menu||{},i;
+  for(i=0;i<7;i++){r.menu[i]={a:texto(m[i]&&m[i].a),c:texto(m[i]&&m[i].c)};}
+  lista(d&&d.compras).forEach(function(x){if(x&&texto(x.t))r.compras.push({t:x.t,ok:!!x.ok});});
+  lista(d&&d.recetas).forEach(function(x){if(x&&texto(x.n))r.recetas.push({n:x.n,i:texto(x.i),p:texto(x.p)});});
+  lista(d&&d.eventos).forEach(function(x){if(x&&texto(x.t)&&/^\d{4}-\d\d-\d\d$/.test(x.f))r.eventos.push({f:x.f,h:texto(x.h),t:x.t,r:/^[sma]$/.test(x.r)?x.r:''});});
+  lista(d&&d.cumples).forEach(function(x){if(x&&texto(x.n)&&x.d>=1&&x.d<=31&&x.m>=1&&x.m<=12)r.cumples.push({n:x.n,d:+x.d,m:+x.m,a:x.a>1900?+x.a:0});});
+  lista(d&&d.timers).forEach(function(x){if(x&&typeof x.fin==='number'&&x.min>0)r.timers.push({fin:x.fin,min:x.min,n:texto(x.n)});});
+  return r;
+}
+function huella(t){var v=0,i;for(i=0;i<t.length;i++)v=(v*31+t.charCodeAt(i))%1000000007;return v;}
+function cargarBase(){ /* una vez por version; respeta lo editado y lo eliminado */
+  var antes=datos.base,tenia={};
+  datos.recetas.forEach(function(r){tenia[r.n]=true;});
+  if(antes===1)datos.recetas=datos.recetas.filter(function(r){return VIEJAS[r.n]!==huella(r.i+'|'+r.p);});
+  BASE.forEach(function(b){
+    if(antes===1&&VIEJAS[b.n]&&!tenia[b.n])return;
+    if(antes===2&&b.v!==3)return;
+    if(!datos.recetas.some(function(r){return r.n.toLowerCase()===b.n.toLowerCase();}))datos.recetas.push({n:b.n,i:b.i,p:b.p});
+  });
+  datos.base=3;
+  try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){errorGuardar=true;}
+}
+function guardar(){
+  try{localStorage.setItem(CLAVE,JSON.stringify(datos));errorGuardar=false;}catch(e){errorGuardar=true;}
+  reloj();
+}
+function el(tag,cls,txt,fn){
+  var e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(txt!==undefined&&txt!==null)e.textContent=txt;
+  if(fn)e.addEventListener('click',fn);
+  return e;
+}
+function pon(p){for(var i=1;i<arguments.length;i++)p.appendChild(arguments[i]);return p;}
+function campo(tag,ph,valor,filas){
+  var e=el(tag);e.placeholder=ph;e.setAttribute('aria-label',ph);e.value=valor||'';
+  if(filas)e.rows=filas;return e;
+}
+function elegir(nombre,ops){
+  var s=el('select');s.setAttribute('aria-label',nombre);
+  ops.forEach(function(o){var x=el('option','',o[1]);x.value=o[0];s.appendChild(x);});return s;
+}
+function enter(e,fn){e.addEventListener('keydown',function(k){if(k.keyCode===13)fn();});}
+function dd(n){return (n<10?'0':'')+n;}
+function iso(d){return d.getFullYear()+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate());}
+function deIso(f){var s=f.split('-');return new Date(+s[0],+s[1]-1,+s[2]);}
+function mayus(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+function borrar(txt,fn){ /* pide un segundo toque */
+  var listo=false,b=el('button','baja',txt,function(){
+    if(listo){fn();return;}
+    listo=true;b.textContent='¿Seguro?';
+    setTimeout(function(){listo=false;b.textContent=txt;},3000);
+  });return b;
+}
+function quitar(arr,x){arr.splice(arr.indexOf(x),1);}
+function ir(t){tab=t;receta=null;editando=false;dibujar();main.scrollTop=0;}
+
+/* ---------- Fechas ---------- */
+function finMes(d){return new Date(d.getFullYear(),d.getMonth()+1,0).getDate();}
+function mismoDia(dia,d){return dia===d.getDate()||(dia>finMes(d)&&d.getDate()===finMes(d));}
+function toca(e,d){
+  if(e.f===iso(d))return true;
+  if(!e.r||iso(d)<e.f)return false;
+  var o=deIso(e.f);
+  if(e.r==='s')return o.getDay()===d.getDay();
+  if(e.r==='m')return mismoDia(o.getDate(),d);
+  return o.getMonth()===d.getMonth()&&mismoDia(o.getDate(),d);
+}
+function eventosDe(d){return datos.eventos.filter(function(e){return toca(e,d);}).sort(function(a,b){return a.h<b.h?-1:a.h>b.h?1:0;});}
+function cumplesDe(d){return datos.cumples.filter(function(c){return c.m===d.getMonth()+1&&mismoDia(c.d,d);});}
+function mover(y,m,dia){ /* San Pedro y San Pablo, Encuentro de Dos Mundos */
+  var d=new Date(y,m,dia),w=d.getDay();
+  if(w>=2&&w<=4)d.setDate(dia-(w-1));else if(w===5)d.setDate(dia+3);
+  return iso(d);
+}
+var feriadosDe={};
+function feriado(d){
+  var y=d.getFullYear(),f=feriadosDe[y];
+  if(!f){
+    f=feriadosDe[y]={};
+    var a=y%19,b=Math.floor(y/100),c=y%100,e=Math.floor((b-Math.floor((b+8)/25)+1)/3),h=(19*a+b-Math.floor(b/4)-e+15)%30,
+      l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114,mm=Math.floor(q/31)-1,dia=q%31+1;
+    [[0,1,'Año Nuevo'],[4,1,'Día del Trabajo'],[4,21,'Glorias Navales'],[5,y%4<2?20:21,'Pueblos Indígenas'],[6,16,'Virgen del Carmen'],[7,15,'Asunción de la Virgen'],[8,18,'Fiestas Patrias'],[8,19,'Glorias del Ejército'],[10,1,'Todos los Santos'],[11,8,'Inmaculada Concepción'],[11,25,'Navidad']].forEach(function(x){f[iso(new Date(y,x[0],x[1]))]=x[2];});
+    f[iso(new Date(y,mm,dia-2))]='Viernes Santo';f[iso(new Date(y,mm,dia-1))]='Sábado Santo';
+    f[mover(y,5,29)]='San Pedro y San Pablo';f[mover(y,9,12)]='Encuentro de Dos Mundos';
+    var o=new Date(y,9,31),w=o.getDay();if(w===2)o.setDate(27);else if(w===3)o.setDate(33);
+    f[iso(o)]='Iglesias Evangélicas';
+    if(new Date(y,0,2).getDay()===1)f[y+'-01-02']='Feriado de Año Nuevo';
+    w=new Date(y,8,17).getDay();if(w===1||w===5)f[y+'-09-17']='Fiestas Patrias';
+    if(new Date(y,8,20).getDay()===5)f[y+'-09-20']='Fiestas Patrias';
+  }
+  return f[iso(d)]||'';
+}
+function edad(c,d){var n=c.a?d.getFullYear()-c.a:0;return n>0?'cumple '+n:'cumpleaños';}
+function cuando(n,d){return n===0?'Hoy':n===1?'Mañana':n<7?DIAS[d.getDay()]:d.getDate()+' '+MESES[d.getMonth()].slice(0,3);}
+function proximos(){
+  var h=new Date(),r=[],puestos=[],n;
+  function dia(n){
+    var d=new Date(h.getFullYear(),h.getMonth(),h.getDate()+n);
+    if(n)cumplesDe(d).forEach(function(c){r.push({c:cuando(n,d),t:c.n,x:edad(c,d),cum:true});});
+    if(n<=14&&feriado(d))r.push({c:cuando(n,d),t:feriado(d),x:'feriado'});
+    if(n<=7)eventosDe(d).forEach(function(e){
+      if(puestos.indexOf(e)>=0)return;puestos.push(e);r.push({c:cuando(n,d),t:e.t,x:e.h});
+    });
+  }
+  for(n=0;n<=30;n++)dia(n);
+  return r.slice(0,foto?3:5);
+}
+
+/* ---------- Reloj ---------- */
+function reloj(){
+  var d=new Date(),h=d.getHours(),t=h+':'+dd(d.getMinutes()),i,q=document.querySelectorAll('.t');
+  for(i=0;i<q.length;i++)if(q[i].textContent!==t)q[i].textContent=t;
+  document.body.className=(h>=21||h<6?'noche':h<11?'manana':h>=18?'tarde':'')+(foto&&tab==='hoy'?' portada':'');
+  var e=id('error');if(e)e.textContent=errorGuardar?'No se pudo guardar. Desactiva la navegación privada o libera espacio.':'';
+  var a=document.activeElement,escribe=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),m=iso(d)+(h>=16);
+  if(escribe||editando||tab==='respaldo')return;
+  if(momento&&momento!==m){momento=m;dibujar();}
+  momento=m;
+  if(tab!=='hoy'&&tab!=='recetas'&&Date.now()-ultimoToque>180000){sel=null;mes=null;ir('hoy');}
+}
+
+/* ---------- Clima (Open-Meteo, Santiago) ---------- */
+var LUGAR={lat:-33.45,lon:-70.66},clima=null,pedido=0;
+function cielo(c){return c===0?'despejado':c<=2?'algo nublado':c===3?'nublado':c<=48?'neblina':c<=57?'llovizna':c<=67?'lluvia':c<=77?'nieve':c<=82?'chubascos':c<=86?'nieve':'tormenta';}
+function textoClima(){
+  if(!clima||Date.now()-clima.t>10800000)return '';
+  return clima.c+'°, '+cielo(clima.w)+(clima.f===iso(new Date())?', '+clima.min+'° a '+clima.max+'°':'');
+}
+function pintarClima(){var e=id('clima');if(e&&e.textContent!==textoClima())e.textContent=textoClima();}
+function pedirClima(){
+  if(Date.now()-pedido<(clima&&Date.now()-clima.t<1800000?1800000:300000))return;
+  pedido=Date.now();
+  var x=new XMLHttpRequest();
+  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude='+LUGAR.lat+'&longitude='+LUGAR.lon+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=America%2FSantiago');
+  x.timeout=20000;
+  x.onload=function(){
+    try{
+      var d=JSON.parse(x.responseText),n=[d.current.temperature_2m,d.current.weather_code,d.daily.temperature_2m_max[0],d.daily.temperature_2m_min[0]];
+      if(!n.every(function(v){return typeof v==='number';}))return;
+      clima={t:Date.now(),c:Math.round(n[0]),w:n[1],max:Math.round(n[2]),min:Math.round(n[3]),f:d.daily.time[0]};pintarClima();
+    }catch(e){}
+  };
+  x.send();
+}
+
+/* ---------- Avisos ---------- */
+var audio=null,ultimoBip=0,firma='';
+function toque(){
+  ultimoToque=Date.now();
+  var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{if(!audio)audio=new C();if(audio.state!=='running')audio.resume();}catch(e){}
+}
+document.addEventListener('touchend',toque,false);
+document.addEventListener('click',toque,false);
+document.addEventListener('keydown',toque,false);
+function bip(){
+  if(!audio||audio.state!=='running')return;
+  [[0,659],[.3,880]].forEach(function(n){
+    var o=audio.createOscillator(),g=audio.createGain(),c=audio.currentTime+n[0];
+    o.frequency.value=n[1];o.connect(g);g.connect(audio.destination);
+    g.gain.setValueAtTime(.45,c);g.gain.exponentialRampToValueAtTime(.001,c+.7);
+    o.start(c);o.stop(c+.75);
+  });
+}
+function crearTimer(min,n){datos.timers.push({fin:Date.now()+min*60000,min:min,n:n||''});guardar();latido();}
+function latido(){
+  var z=id('avisos'),ahora=new Date(),ms=ahora.getTime(),hm=dd(ahora.getHours())+':'+dd(ahora.getMinutes()),av=[],suena=false,f;
+  eventosDe(ahora).forEach(function(e){
+    if(!e.h)return;
+    var k=iso(ahora)+e.h+e.t,p=e.h.split(':'),pasa=ahora.getHours()*60+ahora.getMinutes()-(+p[0]*60+ +p[1]);
+    if(pasa>=0&&pasa<10&&!vistos[k])av.push({k:k,s:true,b:e.h,t:e.t,x:'Listo',fn:function(){vistos[k]=1;latido();}});
+  });
+  datos.timers.forEach(function(t){
+    var r=Math.max(0,Math.ceil((t.fin-ms)/1000)),h=Math.floor(r/3600),m=Math.floor(r%3600/60);
+    av.push({k:'t'+t.fin+!r,s:!r,b:(h?h+':'+dd(m):m)+':'+dd(r%60),t:(r?'de '+t.min+' min':'Pasaron los '+t.min+' min')+(t.n?', '+t.n:''),x:'Detener',fn:function(){quitar(datos.timers,t);guardar();latido();}});
+  });
+  f=av.map(function(a){return a.k;}).join('|');
+  if(f!==firma){
+    firma=f;z.textContent='';
+    av.forEach(function(a){z.appendChild(pon(el('div','aviso'+(a.s?' suena':'')),el('b'),el('span','',a.t),el('button','',a.x,a.fn)));});
+  }
+  av.forEach(function(a,i){z.children[i].children[0].textContent=a.b;if(a.s)suena=true;});
+  if(suena&&ms-ultimoBip>2600){ultimoBip=ms;bip();}
+}
+
+/* ---------- Pantallas ---------- */
+function cabecera(){
+  main.appendChild(pon(el('div','cab'),el('span','t'),el('button','','Ajustes',function(){ir('respaldo');})));
+}
+var PASILLOS=[
+ ['Despensa',/caldo|salsa|quínoa|quinoa|arroz|avena|harina|tallarin|fideo|pasta|lenteja|garbanzo|poroto(?!s (verde|granado))|vino|soya|mostaza|aceituna|curry|(^|de )azúcar|café|té\b|aceite|vinagre|\bsal\b|orégano|comino|pan rallado|atún|conserva|galleta|cereal|miel/],
+ ['Panadería',/\bpan\b|tortilla|marraqueta|hallulla/],
+ ['Carnes y pescados',/\bpollo|pavo|carne|vacuno|cerdo|longaniza|jamón|salmón|reineta|merluza|pescado|marisco|camar[oó]n/],
+ ['Lácteos y huevos',/leche(?! ?de coco)|yogur|queso|huevo|mantequilla|crema|quesillo/],
+ ['Frutas y verduras',/cebolla|cebollín|ajo\b|ajos|tomate|papa|zapallo|zanahoria|choclo|pimentón|pimentones|espinaca|acelga|brócoli|lechuga|hojas|palta|lim[oó]n|perejil|cilantro|albahaca|eneldo|champiñ|pepino|arveja|porotos|jengibre|plátano|fruta|manzana|naranja|verdura|apio|betarraga|repollo|coliflor/]
+];
+function pasillo(t){t=t.toLowerCase();for(var i=0;i<PASILLOS.length;i++)if(PASILLOS[i][1].test(t))return PASILLOS[i][0];return 'Otros';}
+function cantidad(t){ /* "1 1/2 tazas de x" -> {n:1.5,t:"tazas de x"} */
+  var m=/^(?:(\d+)\s+)?(\d+)\/(\d+)\s+(.+)$/.exec(t);
+  if(m&&+m[3])return {n:(+m[1]||0)+m[2]/m[3],t:m[4]};
+  m=/^(\d+)\s+(.+)$/.exec(t);return m?{n:+m[1],t:m[2]}:{n:0,t:t};
+}
+function numero(n){
+  var e=Math.floor(n+.001),f=n-e,q=[[.25,'1/4'],[1/3,'1/3'],[.5,'1/2'],[2/3,'2/3'],[.75,'3/4']].filter(function(x){return Math.abs(x[0]-f)<.02;})[0];
+  return Math.abs(f)<.02?''+e:q?(e?e+' ':'')+q[1]:String(Math.round(n*100)/100).replace('.',',');
+}
+function clave(t){return t.toLowerCase().split(' ').map(function(p){return p.replace(/ones$/,'ón').replace(/ines$/,'ín').replace(/s$/,'');}).join(' ');}
+function plural(t){
+  var p=t.split(' '),i;
+  for(i=0;i<p.length&&!/^(de|en|para|con|sin)$/.test(p[i]);i++){
+    if(/^(g|kg|ml|l)$/.test(p[i]))return t;
+    p[i]=p[i].replace(/ón$/,'ones').replace(/ín$/,'ines').replace(/([aeiouáéó])$/,'$1s');
+  }
+  return p.join(' ');
+}
+function agregarCompra(t){
+  t=t.trim();if(!t)return;
+  var q=cantidad(t),k=clave(q.t),ya=datos.compras.filter(function(x){return clave(cantidad(x.t).t)===k;})[0],v;
+  if(!ya){datos.compras.push({t:t,ok:false});return;}
+  if(ya.ok){ya.t=t;ya.ok=false;return;}
+  v=cantidad(ya.t);
+  if(q.n&&v.n)ya.t=numero(q.n+v.n)+' '+(q.n+v.n>1?plural(v.t):v.t);
+  else if(q.n)ya.t=t;
+}
+function deReceta(l){ /* deja fuera aliños y aceite, y simplifica el texto */
+  l=l.trim();
+  if(!l||/aceite|vinagre|ají de color|comino/i.test(l)||/^(sal|pimienta|orégano|nuez moscada|canela|laurel)\b/i.test(l))return '';
+  return l.replace(/\s*\(.*?\)/g,'').replace(/,.*$/,'').replace(/ y (sal|pimienta)$/,'').replace(/ (partidos?|partidas?) por la mitad/,'').replace(/ (chic[oa]s?|grandes?|median[oa]s?|maduros?|fresc[oa]s?)(?= |$)/g,function(m,x,p,todo){return /queso/.test(todo)?m:'';}).trim();
+}
+function llevar(r){r.i.split('\n').forEach(function(l){agregarCompra(deReceta(l));});}
+function buscar(n){n=n.trim().toLowerCase();return n?datos.recetas.filter(function(x){return x.n.toLowerCase()===n;})[0]:null;}
+
+/* tipo: p pollo/pavo, r carne roja, f pescado, l legumbres, a atún, h huevo, v verduras. meses 0-11 en que se propone */
+var FRIO=[2,3,4,5,6,7,8,9,10],CHOCLO=[11,0,1,2];
+var ALMUERZOS=[['Cazuela de pollo','p',FRIO],['Porotos granados con mazamorra','l',CHOCLO],['Charquicán','r',FRIO],['Lentejas guisadas','l',FRIO],['Pastel de choclo','r',CHOCLO],['Tomaticán','r',CHOCLO],['Pollo al horno con papas','p'],['Tallarines con salsa boloñesa','r'],['Reineta al horno','f'],['Salmón al horno con brócoli','f'],['Pollo a la plancha con ensalada chilena','p'],['Garbanzos con espinaca','l'],['Salteado de pollo y verduras','p'],['Zapallitos italianos rellenos','p']];
+ALMUERZOS=ALMUERZOS.concat([['Pechuga a la mostaza con verduras asadas','p'],['Pollo al limón con quínoa','p'],['Brochetas de pollo y verduras','p'],['Pollo al curry con yogur','p'],['Pechuga rellena con espinaca y quesillo','p'],['Hamburguesas de atún y avena','a'],['Tallarines integrales con atún y tomate','a'],['Ensalada de atún, huevo y papas','a'],['Frittata de verduras al horno','h']]);
+var CENAS=[['Ensalada César liviana','p'],['Sopa de pollo y verduras','p',FRIO],['Ensalada de atún y garbanzos','a'],['Tomates rellenos con atún','a'],['Fajitas de atún y palta','a'],['Huevos en salsa de tomate','h'],['Huevos revueltos con tomate y palta','h'],['Tortilla de acelga','h'],['Crema de zapallo','v',FRIO],['Crema de zapallo italiano','v',FRIO],['Ensalada de quínoa y garbanzos','l'],['Ensalada tibia de lentejas','l'],['Omelette de champiñones y espinaca','h'],['Merluza en papillote','f'],['Fajitas de pollo integrales','p'],['Arroz integral con huevo y verduras','h']];
+function proponer(){
+  var usados={},m=new Date().getMonth(),previo='',n=0,atunes=0;
+  function tipo(x){return ALMUERZOS.concat(CENAS).filter(function(y){return y[0]===x;}).map(function(y){return y[1];})[0]||'';}
+  function saca(op,no){
+    var l=op.filter(function(x){return !usados[x[0]]&&buscar(x[0])&&(!x[2]||x[2].indexOf(m)>=0);}),b=l.filter(function(x){return no.indexOf(x[1])<0;});
+    if(b.length)l=b;
+    if(atunes>=3){b=l.filter(function(x){return x[1]!=='a';});l=b;}
+    if(!l.length)return '';
+    /* casa: preferencia por pollo, atún y huevo */
+    b=[];l.forEach(function(x){for(var i=/[pah]/.test(x[1])?3:1;i--;)b.push(x);});l=b;
+    var e=l[Math.floor(Math.random()*l.length)][0];usados[e]=1;n++;if(tipo(e)==='a')atunes++;return e;
+  }
+  ORDEN.forEach(function(d){usados[datos.menu[d].a]=1;usados[datos.menu[d].c]=1;['a','c'].forEach(function(k){if(/atún/i.test(datos.menu[d][k]))atunes++;});});
+  ORDEN.forEach(function(d){
+    var x=datos.menu[d];
+    if(!x.a.trim())x.a=saca(ALMUERZOS,[previo,tipo(x.c)]);
+    previo=tipo(x.a);
+    if(!x.c.trim())x.c=saca(CENAS,[previo]);
+  });
+  return n;
+}
+function filaCompra(c){
+  var b=el('button','txt',null,function(){c.ok=!c.ok;guardar();dibujar();});
+  b.setAttribute('aria-pressed',c.ok?'true':'false');
+  return pon(el('div','item'+(c.ok?' ok':'')),pon(b,el('span','marca'),document.createTextNode(c.t)));
+}
+function plato(t){
+  var r=buscar(t);
+  return el('button','plato'+(t?'':' gris'),t||'Por definir',function(){
+    if(r){ir('recetas');receta=r;dibujar();}else ir('menu');
+  });
+}
+function pasos(r){
+  var z=el('div','pasos'),l=r.p.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!l.length)z.appendChild(el('p','gris','Sin pasos anotados.'));
+  l.forEach(function(t){
+    if(!/^\d+[.)]/.test(t)&&l.length>1){z.appendChild(el('p','gris',t));return;}
+    var f=el('div'),re=/(\d+)(?: a (\d+))? minutos?/g,m,vis={},b=el('button','paso',t,function(){f.className=f.className?'':'hecho';b.setAttribute('aria-pressed',f.className?'true':'false');});
+    f.appendChild(b);
+    while((m=re.exec(t))){(function(n){
+      if(n<1||vis[n])return;vis[n]=1;
+      var c=el('button','cron','Iniciar '+n+' min',function(){crearTimer(n,r.n);c.textContent='En marcha';setTimeout(function(){c.textContent='Iniciar '+n+' min';},4000);});
+      f.appendChild(c);
+    })(+m[1]);}
+    z.appendChild(f);
+  });
+  return z;
+}
+function elegirDia(z,r){
+  z.textContent='';
+  ORDEN.forEach(function(n){
+    var f=el('div','dia'+(n===new Date().getDay()?' hoy':''));f.appendChild(el('strong','',DIAS[n]));
+    [['a','Almuerzo'],['c','Cena']].forEach(function(k){
+      var v=datos.menu[n][k[0]],listo=!v,b=el('button',v===r.n?'puesto':v?'':'gris',v||k[1],function(){
+        if(v===r.n){datos.menu[n][k[0]]='';}
+        else if(!listo){listo=true;b.textContent='¿Reemplazar?';setTimeout(function(){listo=false;b.textContent=v;},3000);return;}
+        else datos.menu[n][k[0]]=r.n;
+        guardar();elegirDia(z,r);
+      });
+      b.setAttribute('aria-label',k[1]+' del '+DIAS[n].toLowerCase()+': '+(v||'libre'));
+      f.appendChild(b);
+    });
+    z.appendChild(f);
+  });
+  z.appendChild(el('p','gris','Toca un espacio para poner la receta, y de nuevo para quitarla.'));
+}
+var FILTROS=[['Todas',/./],['Pollo',/\bpollo/i],['Atún',/atún/i],['Huevo',/huevo/i],['Pescado',/salmón|reineta|merluza|pescado/i],['Legumbres',/lenteja|garbanzo|poroto(?!s verde)/i]],filtro=0;
+var deshacer='',avisoMenu='',avisoFoto='';
+var pantallas={
+hoy:function(){
+  var cl=el('span','',textoClima());cl.id='clima';
+  var d=new Date(),m=datos.menu[d.getDay()],ma=datos.menu[(d.getDay()+1)%7],h=el('div','hoja'),a=el('div'),b=el('div'),x,p=proximos(),cu=cumplesDe(d),pend=datos.compras.filter(function(c){return !c.ok;}).length;
+  pon(a,pon(el('div','fecha'),el('span','',DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]),cl),el('div','reloj t'));
+  if(cu.length)a.appendChild(el('div','fiesta','Hoy '+(cu.length>1?'cumplen':'cumple')+' años '+cu.map(function(c){var e=c.a?d.getFullYear()-c.a:0;return c.n+(e>0?' ('+e+')':'');}).join(' y ')));
+  x=el('div','comidas');
+  if(d.getHours()<16)pon(x,pon(el('div'),el('h2','','Almuerzo'),plato(m.a)),pon(el('div'),el('h2','','Cena'),plato(m.c)));
+  else pon(x,pon(el('div'),el('h2','','Cena'),plato(m.c)),pon(el('div','ya'),el('h2','','Almuerzo de mañana'),plato(ma.a)));
+  (foto?b:a).appendChild(x);
+  x=pon(el('div','bloque'),el('h2','','Próximos días'));
+  if(!p.length)x.appendChild(pon(el('div','prox'),el('span','gris','Nada anotado. Agrega cumpleaños y recordatorios en Fechas.')));
+  p.forEach(function(e){x.appendChild(pon(el('div','prox'+(e.cum?' cum':'')),el('span','cuando',e.c),el('span','que',e.t),el('span','det',e.x)));});
+  b.appendChild(x);
+  x=el('div','mins');
+  [5,10,15,20,30,45,60].forEach(function(n){var q=el('button','',n,function(){crearTimer(n);});q.setAttribute('aria-label','Temporizador de '+n+' minutos');x.appendChild(q);});
+  b.appendChild(pon(el('div','bloque'),el('h2','','Temporizador, en minutos'),x));
+  b.appendChild(pon(el('button','pie',null,function(){ir('compras');}),el('span','','Compras'),el('span','gris',pend?pend+(pend===1?' pendiente':' pendientes'):'Al día')));
+  main.appendChild(pon(h,a,b));
+},
+menu:function(){
+  var hoy=new Date().getDay();cabecera();
+  main.appendChild(el('h1','','Menú de la semana'));
+  ORDEN.forEach(function(n){
+    var f=el('div','dia'+(n===hoy?' hoy':''));f.appendChild(el('strong','',DIAS[n]));
+    [['a','Almuerzo'],['c','Cena']].forEach(function(k){
+      var t=campo('textarea',k[1],datos.menu[n][k[0]],2);
+      t.setAttribute('aria-label',k[1]+' del '+DIAS[n].toLowerCase());
+      t.addEventListener('input',function(){datos.menu[n][k[0]]=t.value;deshacer='';guardar();});
+      f.appendChild(t);
+    });
+    main.appendChild(f);
+  });
+  var b=el('div','fila'),av=el('p','gris',avisoMenu),firmaM=JSON.stringify(datos.menu),listo=false;avisoMenu='';b.style.marginTop='20px';av.style.marginTop='14px';
+  function di(t){avisoMenu=t;dibujar();}
+  pon(b,el('button','pri','Proponer semana',function(){
+      var antes=JSON.stringify(datos.menu),k=proponer();
+      if(k){deshacer=antes;guardar();di('Llené los espacios libres. Cambia lo que quieras.');}
+      else di('No quedan espacios libres. Vacía la semana o borra los platos que quieras cambiar.');
+    }));
+  if(deshacer)b.appendChild(el('button','','Deshacer',function(){datos.menu=JSON.parse(deshacer);deshacer='';guardar();di('Volvió el menú anterior.');}));
+  var ll=el('button','','Llevar a Compras',function(){
+    firmaM=JSON.stringify(datos.menu);
+    if(datos.llevado===firmaM&&!listo){listo=true;ll.textContent='Ya lo hiciste. ¿Sumar otra vez?';setTimeout(function(){listo=false;ll.textContent='Llevar a Compras';},4000);return;}
+    var si=0,no=[];
+    ORDEN.forEach(function(n){['a','c'].forEach(function(k){var t=datos.menu[n][k].trim(),r=buscar(t);if(r){llevar(r);si++;}else if(t)no.push(t);});});
+    if(si)datos.llevado=firmaM;guardar();
+    di(si?'Agregué los ingredientes de '+si+(si===1?' plato':' platos')+', sin aliños, aceite ni vinagre.'+(no.length?' Sin receta: '+no.join(', ')+'.':''):'No hay platos con receta en el menú.');
+  });
+  pon(b,ll,borrar('Vaciar',function(){deshacer=JSON.stringify(datos.menu);for(var i=0;i<7;i++)datos.menu[i]={a:'',c:''};guardar();dibujar();}));
+  pon(main,b,av);
+},
+compras:function(){
+  var i=campo('input','Agregar algo',''),f=el('div','fila');cabecera();
+  function mas(){if(!i.value.trim())return;agregarCompra(i.value);guardar();dibujar();main.querySelector('input').focus();}
+  enter(i,mas);f.style.marginBottom='30px';
+  main.appendChild(el('h1','','Compras'));
+  main.appendChild(pon(f,i,el('button','','Agregar',mas)));
+  if(!datos.compras.length)main.appendChild(el('p','gris','La lista está vacía. También puedes traer los ingredientes desde una receta.'));
+  var ped=datos.compras.filter(function(c){return !c.ok;}),gr=['Frutas y verduras','Carnes y pescados','Lácteos y huevos','Panadería','Despensa','Otros'].map(function(g){return [g,ped.filter(function(c){return pasillo(c.t)===g;})];}).filter(function(g){return g[1].length;});
+  gr.push(['Comprado',datos.compras.filter(function(c){return c.ok;})]);
+  gr.forEach(function(g){
+    if(!g[1].length)return;
+    if(ped.length>5||g[0]==='Comprado')main.appendChild(el('h2','pasillo',g[0]));
+    g[1].forEach(function(c){main.appendChild(filaCompra(c));});
+  });
+  if(datos.compras.some(function(c){return c.ok;})){
+    var b=el('button','baja','Quitar lo comprado',function(){datos.compras=datos.compras.filter(function(c){return !c.ok;});guardar();dibujar();});
+    b.style.marginTop='16px';main.appendChild(b);
+  }
+},
+recetas:function(){
+  var r=receta,f=el('div','fila'),z;cabecera();
+  if(editando){
+    var n=campo('input','',r&&r.n),ing=campo('textarea','Uno por línea',r&&r.i,8),pas=campo('textarea','',r&&r.p,10),av=el('p','');
+    main.appendChild(el('h1','',r?'Editar receta':'Nueva receta'));
+    [['Nombre',n],['Ingredientes',ing],['Preparación',pas]].forEach(function(x){x[1].setAttribute('aria-label',x[0]);main.appendChild(pon(el('label','',x[0]),x[1]));});
+    pon(f,el('button','pri','Guardar',function(){
+      if(!n.value.trim()){av.textContent='Ponle un nombre a la receta para guardarla.';n.focus();return;}
+      if(!r){r={};datos.recetas.push(r);}
+      r.n=n.value.trim();r.i=ing.value;r.p=pas.value;receta=r;editando=false;guardar();dibujar();main.scrollTop=0;
+    }),el('button','baja','Cancelar',function(){editando=false;dibujar();}));
+    pon(main,av,f);return;
+  }
+  if(r){
+    var lineas=r.i.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    main.appendChild(el('h1','',r.n));
+    z=el('div');z.style.display='none';z.style.marginBottom='34px';elegirDia(z,r);
+    pon(f,el('button','pri','Poner en el menú',function(){z.style.display=z.style.display==='none'?'block':'none';}),
+      el('button','','Volver',function(){receta=null;dibujar();}),
+      el('button','baja','Editar',function(){editando=true;dibujar();main.scrollTop=0;}),
+      borrar('Eliminar',function(){quitar(datos.recetas,r);receta=null;guardar();dibujar();}));
+    f.style.margin='-8px 0 34px';pon(main,f,z);
+    var g=el('div','receta'),i=pon(el('div','ing'),el('h2','','Ingredientes'));
+    lineas.forEach(function(l){i.appendChild(el('div','',l));});
+    if(lineas.length){var b=el('button','','Agregar a compras',function(){llevar(r);guardar();b.textContent='Agregado, sin aliños ni aceite';b.disabled=true;});i.appendChild(b);}
+    main.appendChild(pon(g,i,pon(el('div'),el('h2','','Preparación'),pasos(r))));return;
+  }
+  f.style.justifyContent='space-between';f.style.marginBottom='28px';
+  var t=el('h1','','Recetas');t.style.margin='0';
+  main.appendChild(pon(f,t,el('button','','Nueva receta',function(){editando=true;dibujar();main.scrollTop=0;})));
+  var o=el('div','op');o.style.margin='-14px 0 14px';o.style.flexWrap='wrap';
+  FILTROS.forEach(function(x,i){o.appendChild(el('button',i===filtro?'on':'',x[0],function(){filtro=i;dibujar();}));});
+  main.appendChild(o);
+  z=el('div','cols');
+  var ver=datos.recetas.filter(function(x){return FILTROS[filtro][1].test(x.n+'\n'+x.i);});
+  if(!ver.length)z.appendChild(el('p','gris','No hay recetas aquí.'));
+  ver.sort(function(a,b){return a.n.localeCompare(b.n);}).forEach(function(x){
+    z.appendChild(pon(el('div','item'),el('button','txt',x.n,function(){receta=x;dibujar();main.scrollTop=0;})));
+  });
+  main.appendChild(z);
+},
+cal:function(){
+  var hoy=new Date(),i,f=el('div','fila'),g=el('div','mes');cabecera();
+  if(!sel)sel=iso(hoy);
+  if(!mes){mes=deIso(sel);mes.setDate(1);}
+  function mover(n){mes=new Date(mes.getFullYear(),mes.getMonth()+n,1);sel=iso(mes).slice(0,7)===iso(hoy).slice(0,7)?iso(hoy):iso(mes);dibujar();}
+  var t=el('h1','',mayus(MESES[mes.getMonth()])+' '+mes.getFullYear());
+  t.style.flex='1';t.style.margin='0';f.style.marginBottom='24px';
+  main.appendChild(pon(f,t,el('button','baja','Anterior',function(){mover(-1);}),el('button','baja','Siguiente',function(){mover(1);})));
+  ORDEN.forEach(function(n){g.appendChild(el('div','',DIAS[n].slice(0,3)));});
+  for(i=0;i<(mes.getDay()+6)%7;i++)g.appendChild(el('span'));
+  function dia(n){
+    var d=new Date(mes.getFullYear(),mes.getMonth(),n),k=iso(d),c=cumplesDe(d).length;
+    var b=pon(el('button',(k===iso(hoy)?'hoy ':'')+(feriado(d)?'fer ':'')+(k===sel?'sel':''),null,function(){sel=k;dibujar();}),el('i','',n));
+    if(c||eventosDe(d).length)b.appendChild(el('u',c?'c':''));
+    b.setAttribute('aria-label',n+' de '+MESES[d.getMonth()]);g.appendChild(b);
+  }
+  for(i=1;i<=finMes(mes);i++)dia(i);
+  main.appendChild(g);
+  var sd=deIso(sel),x=pon(el('div','bloque'),el('h2','',DIAS[sd.getDay()]+' '+sd.getDate()+' de '+MESES[sd.getMonth()]));
+  if(feriado(sd))x.appendChild(pon(el('div','prox'),el('span','que',feriado(sd)),el('span','det','feriado')));
+  cumplesDe(sd).forEach(function(c){x.appendChild(pon(el('div','prox cum'),el('span','que',c.n),el('span','det',edad(c,sd))));});
+  eventosDe(sd).forEach(function(e){
+    var q=borrar('Borrar',function(){quitar(datos.eventos,e);guardar();dibujar();}),rep=REPITE.filter(function(y){return y[0]===e.r;})[0][1].toLowerCase();
+    q.style.marginLeft='22px';q.style.minHeight='0';q.style.padding='0';
+    x.appendChild(pon(el('div','prox'),el('span','que',e.t),el('span','det',(e.h||'')+(e.h&&e.r?', ':'')+(e.r?rep:'')),q));
+  });
+  var tx=campo('input','Nuevo recordatorio',''),h=campo('input','Hora, opcional',''),fi=el('div','fila'),o=el('div','op');
+  h.type='time';h.style.flex='0 0 116px';
+  function mas(){if(!tx.value.trim()){tx.focus();return;}datos.eventos.push({f:sel,h:h.value,t:tx.value.trim(),r:repite});repite='';guardar();dibujar();}
+  enter(tx,mas);
+  REPITE.forEach(function(r){o.appendChild(el('button',repite===r[0]?'on':'',r[1],function(e){
+    repite=r[0];for(var j=0;j<o.children.length;j++)o.children[j].className='';e.currentTarget.className='on';
+  }));});
+  pon(x,pon(fi,tx,h,el('button','','Anotar',mas)),o);main.appendChild(x);
+
+  x=pon(el('div','bloque'),el('h2','','Cumpleaños'));
+  function falta(c){var n,d;for(n=0;n<=366;n++){d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+n);if(c.m===d.getMonth()+1&&mismoDia(c.d,d))return {n:n,d:d};}return {n:999,d:hoy};}
+  datos.cumples.map(function(c){return {c:c,f:falta(c)};}).sort(function(a,b){return a.f.n-b.f.n;}).forEach(function(y){
+    var q=borrar('Borrar',function(){quitar(datos.cumples,y.c);guardar();dibujar();});
+    q.style.marginLeft='22px';q.style.minHeight='0';q.style.padding='0';
+    x.appendChild(pon(el('div','prox cum'),el('span','cuando',y.c.d+' '+MESES[y.c.m-1].slice(0,3)),el('span','que',y.c.n),el('span','det',y.f.n===0?'hoy':y.f.n===1?'mañana':'en '+y.f.n+' días'),q));
+  });
+  var no=campo('input','Nombre',''),ds=[],d1,m1,a1=campo('input','Año (opc.)',''),fc=el('div','fila parte'),av=el('p','');
+  for(i=1;i<=31;i++)ds.push([i,i]);
+  d1=elegir('Día',ds);m1=elegir('Mes',MESES.map(function(m,j){return [j+1,mayus(m)];}));
+  d1.style.flex='0 0 44px';m1.style.flex='0 0 118px';a1.style.flex='0 0 128px';a1.type='number';
+  d1.value=sd.getDate();m1.value=sd.getMonth()+1;
+  function masC(){
+    var a=Number(a1.value)||0;
+    if(!no.value.trim()){av.textContent='Escribe el nombre.';no.focus();return;}
+    if(+d1.value>new Date(2024,+m1.value,0).getDate()){av.textContent='Ese día no existe en '+MESES[m1.value-1]+'.';return;}
+    if(a1.value&&(a<1900||a>hoy.getFullYear())){av.textContent='Revisa el año de nacimiento, o déjalo vacío.';return;}
+    datos.cumples.push({n:no.value.trim(),d:+d1.value,m:+m1.value,a:a});guardar();dibujar();
+  }
+  enter(no,masC);enter(a1,masC);av.style.color='var(--acento)';
+  main.appendChild(pon(x,pon(fc,no,d1,m1,a1,el('button','','Agregar',masC)),av));
+},
+respaldo:function(){
+  var copia={base:datos.base,menu:datos.menu,compras:datos.compras,recetas:datos.recetas,eventos:datos.eventos,cumples:datos.cumples},t=campo('textarea','Texto del respaldo',JSON.stringify(copia),11),av=el('p',''),f=el('div','fila');
+  cabecera();
+  var fo=el('div','ajuste'),mu=el('div','muestra'),en=campo('input','Elegir foto',''),av2=el('p','',avisoFoto),fb=el('div','fila'),op=el('div','op');
+  avisoFoto='';en.type='file';en.accept='image/*';en.className='archivo';en.tabIndex=-1;
+  en.addEventListener('change',function(){
+    if(!en.files[0])return;av2.textContent='Cargando...';
+    cargarFoto(en.files[0],function(e){avisoFoto=e||'Foto guardada. Mírala en Hoy.';if(tab==='respaldo')dibujar();});
+  });
+  pon(fo,el('h2','','Foto de portada'));
+  if(foto){mu.style.backgroundImage='url('+foto.d+')';mu.style.backgroundPosition='50% '+foto.y+'%';fo.appendChild(mu);}
+  fo.appendChild(el('p','gris','Queda guardada solo en este equipo y no se publica. No va incluida en el respaldo.'));
+  pon(fb,el('button','pri',foto?'Cambiar foto':'Elegir foto',function(){en.click();}));
+  if(foto)fb.appendChild(borrar('Quitar foto',function(){guardarFoto(null);dibujar();}));
+  pon(fo,fb,en);
+  if(foto){
+    [[0,'Ver parte de arriba'],[50,'Centro'],[100,'Ver parte de abajo']].forEach(function(y){op.appendChild(el('button',foto.y===y[0]?'on':'',y[1],function(){guardarFoto({d:foto.d,y:y[0]});dibujar();}));});
+    fo.appendChild(op);
+  }
+  fo.appendChild(av2);
+  pon(main,el('h1','','Ajustes'),fo,el('h2','','Respaldo'),el('p','gris','Copia este texto y guárdalo en Notas. Para traer datos de otro equipo, bórralo, pega el otro texto y toca Restaurar. Eso reemplaza todo lo que hay en este equipo.'),t);
+  f.style.margin='20px 0';
+  pon(f,el('button','pri','Copiar',function(){
+    t.focus();t.setSelectionRange(0,t.value.length);
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    av.textContent=ok?'Copiado.':'No se pudo copiar solo. Mantén presionado el texto y elige Copiar.';
+  }),borrar('Restaurar',function(){
+    var d;try{d=JSON.parse(t.value);}catch(e){}
+    if(!d||typeof d!=='object'||!d.menu||!Array.isArray(d.recetas)){av.textContent='Ese texto no es un respaldo válido o está incompleto. No se cambió nada.';return;}
+    d.timers=datos.timers;datos=normal(d);if(!datos.base)datos.base=2;if(datos.base<3)cargarBase();guardar();latido();av.textContent=errorGuardar?'No se pudo guardar en este equipo.':'Datos restaurados.';
+  }));
+  pon(main,f,av,el('p','gris','Clima de Santiago: datos de Open-Meteo.com (CC BY 4.0).'));
+}
+};
+function dibujar(){
+  main.textContent='';main.className=tab==='hoy'?'inicio':'';
+  var er=el('p');er.id='error';er.style.margin='0';er.style.color='var(--acento)';main.appendChild(er);
+  pantallas[tab]();
+  var n=id('nav');n.textContent='';
+  TABS.forEach(function(t){var b=el('button',t[0]===tab?'on':'',t[1],function(){sel=null;mes=null;ir(t[0]);});if(t[0]===tab)b.setAttribute('aria-current','page');n.appendChild(b);});
+  reloj();
+}
+ponerFoto();dibujar();latido();
+pedirClima();
+setInterval(function(){reloj();latido();},500);
+setInterval(function(){pedirClima();pintarClima();},60000);
+})();
+</script>
+</body>
+</html>
